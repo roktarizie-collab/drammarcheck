@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar Check App</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE7;
+    --ink: #1A1814;
+    --ink2: #6B6660;
+    --ink3: #9E9A96;
+    --accent: #2D5A27;
+    --accent-light: #EAF3E8;
+    --accent-text: #1E3D1A;
+    --amber: #8A5C00;
+    --amber-light: #FFF3D6;
+    --red: #8A1F1F;
+    --red-light: #FFF0F0;
+    --blue: #1A3A6B;
+    --blue-light: #EEF3FF;
+    --border: rgba(26,24,20,0.1);
+    --border2: rgba(26,24,20,0.06);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 4rem;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.15;
+    margin-bottom: 0.5rem;
+  }
+
+  .header h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .header p {
+    font-size: 15px;
+    color: var(--ink2);
+    max-width: 500px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-bottom: 1rem;
+  }
+
+  /* Level selector */
+  .level-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .level-btn {
+    padding: 8px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    background: var(--surface2);
+    color: var(--ink2);
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .level-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .level-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Topic box */
+  .topic-area {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    min-height: 64px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .topic-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .topic-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-bottom: 4px;
+  }
+
+  .topic-text {
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.55;
+    font-style: italic;
+    font-family: 'DM Serif Display', serif;
+  }
+
+  /* Textarea */
+  textarea {
+    width: 100%;
+    min-height: 160px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface2);
+    color: var(--ink);
+    resize: vertical;
+    transition: border-color 0.18s;
+    outline: none;
+  }
+
+  textarea::placeholder { color: var(--ink3); }
+  textarea:focus { border-color: var(--accent); background: #fff; }
+
+  .word-count {
+    font-size: 12px;
+    color: var(--ink3);
+    margin-top: 6px;
+    text-align: right;
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    padding: 11px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 100px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.18s;
+  }
+
+  .btn-primary:hover { background: #244d1f; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .btn-outline {
+    padding: 11px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    background: transparent;
+    color: var(--ink2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.18s;
+  }
+
+  .btn-outline:hover { border-color: var(--ink2); color: var(--ink); background: var(--surface2); }
+  .btn-outline:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Spinner */
+  .spinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.65s linear infinite;
+    display: inline-block;
+  }
+
+  .spinner-dark {
+    border-color: var(--border);
+    border-top-color: var(--ink2);
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Feedback */
+  .feedback-wrapper {
+    animation: fadeUp 0.35s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .score-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+
+  .score-pill {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 100px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .pill-green { background: var(--accent-light); color: var(--accent-text); }
+  .pill-amber { background: var(--amber-light); color: var(--amber); }
+  .pill-red { background: var(--red-light); color: var(--red); }
+  .pill-blue { background: var(--blue-light); color: var(--blue); }
+
+  .divider { border: none; border-top: 1px solid var(--border2); margin: 1rem 0; }
+
+  .fb-section { margin-bottom: 1.25rem; }
+  .fb-section:last-child { margin-bottom: 0; }
+
+  .fb-section-head {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .fb-section-head.green { color: var(--accent); }
+  .fb-section-head.amber { color: var(--amber); }
+  .fb-section-head.blue { color: var(--blue); }
+  .fb-section-head.pink { color: #8A3060; }
+
+  .fb-text {
+    font-size: 14.5px;
+    color: var(--ink);
+    line-height: 1.75;
+  }
+
+  .fb-text p { margin-bottom: 4px; }
+  .fb-text .error-item {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    margin-bottom: 6px;
+    font-size: 14px;
+    line-height: 1.6;
+    border-left: 3px solid var(--amber);
+  }
+
+  .encouragement-box {
+    background: var(--accent-light);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    font-style: italic;
+    color: var(--accent-text);
+    line-height: 1.5;
+  }
+
+  .error-msg {
+    background: var(--red-light);
+    color: var(--red);
+    font-size: 13.5px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    margin-top: 0.75rem;
+    display: none;
+  }
+
+  .hidden { display: none !important; }
+
+  /* Footer */
+  .footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border2);
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink3);
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="header">
+    <div class="header-eyebrow">✦ AI-Powered Writing Tool</div>
+    <h1>Grammar <em>Check</em></h1>
+    <p>Choose your level, get a writing prompt, then submit your paragraph for detailed feedback.</p>
+  </div>
+
+  <!-- Step 1: Level -->
+  <div class="card">
+    <div class="card-title">Step 1 — Your CEFR Level</div>
+    <div class="level-row" id="levelRow">
+      <button class="level-btn" onclick="setLevel('A2', this)">A2 — Elementary</button>
+      <button class="level-btn active" onclick="setLevel('B1', this)">B1 — Intermediate</button>
+      <button class="level-btn" onclick="setLevel('B2', this)">B2 — Upper Intermediate</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Topic -->
+  <div class="card">
+    <div class="card-title">Step 2 — Writing Topic</div>
+    <div class="topic-area">
+      <span class="topic-icon">💡</span>
+      <div>
+        <div class="topic-label">Your prompt</div>
+        <div class="topic-text" id="topicText">Click "Get Topic" to receive a writing prompt.</div>
+      </div>
+    </div>
+    <button class="btn-outline" onclick="getTopic()" id="topicBtn">
+      <span id="topicBtnIcon">↺</span> Get Topic
+    </button>
+  </div>
+
+  <!-- Step 3: Write -->
+  <div class="card">
+    <div class="card-title">Step 3 — Write Your Paragraph</div>
+    <textarea id="userParagraph" placeholder="Write your paragraph here in English. Aim for 5–8 sentences."></textarea>
+    <div class="word-count" id="wordCount">0 words</div>
+    <div id="errorMsg" class="error-msg"></div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="checkGrammar()" id="checkBtn">
+        ✓ Check My Writing
+      </button>
+      <button class="btn-outline" onclick="clearAll()">✕ Clear</button>
+    </div>
+  </div>
+
+  <!-- Feedback -->
+  <div id="feedbackContainer" class="card hidden">
+    <div class="card-title">Feedback</div>
+    <div id="feedbackContent"></div>
+  </div>
+
+  <div class="footer">Grammar Check App &mdash; Powered by Claude AI</div>
+
+</div>
+
+<script>
+  let selectedLevel = 'B1';
+  let currentTopic = '';
+
+  function setLevel(lvl, btn) {
+    selectedLevel = lvl;
+    document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  document.getElementById('userParagraph').addEventListener('input', function () {
+    const words = this.value.trim().split(/\s+/).filter(w => w.length > 0).length;
+    document.getElementById('wordCount').textContent = words + ' word' + (words !== 1 ? 's' : '');
+  });
+
+  async function getTopic() {
+    const btn = document.getElementById('topicBtn');
+    const box = document.getElementById('topicText');
+    btn.disabled = true;
+    box.innerHTML = '<span class="spinner spinner-dark" style="display:inline-block;vertical-align:-3px;margin-right:6px;border-top-color:var(--ink2);border-color:var(--border);"></span> Finding a topic...';
+
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          messages: [{
+            role: "user",
+            content: `Generate ONE engaging paragraph writing topic for an English language learner at ${selectedLevel} CEFR level. The topic should relate to everyday life, hobbies, university life, travel, technology, or personal experiences. Make it specific enough to write 5–8 sentences about. Respond with ONLY the topic prompt in English — no numbering, no extra explanation. Keep it to 1–2 sentences.`
+          }]
+        })
+      });
+      const data = await res.json();
+      currentTopic = data.content[0].text.trim();
+      box.textContent = currentTopic;
+    } catch (e) {
+      box.textContent = 'Could not load a topic. Please check your internet connection and try again.';
+    }
+    btn.disabled = false;
+    document.getElementById('topicBtnIcon').textContent = '↺';
+  }
+
+  async function checkGrammar() {
+    const paragraph = document.getElementById('userParagraph').value.trim();
+    const errEl = document.getElementById('errorMsg');
+
+    if (!paragraph || paragraph.length < 20) {
+      errEl.textContent = 'Please write at least a few sentences before checking.';
+      errEl.style.display = 'block';
+      return;
+    }
+    errEl.style.display = 'none';
+
+    const btn = document.getElementById('checkBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Analysing...';
+
+    const container = document.getElementById('feedbackContainer');
+    const content = document.getElementById('feedbackContent');
+    container.classList.remove('hidden');
+    content.innerHTML = '<p style="color:var(--ink3);font-size:14px;"><span class="spinner spinner-dark" style="display:inline-block;vertical-align:-3px;margin-right:8px;"></span> Reading your paragraph...</p>';
+
+    const topicCtx = currentTopic ? `The writing topic given was: "${currentTopic}"` : 'No specific topic was given.';
+
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          messages: [{
+            role: "user",
+            content: `You are a supportive English writing teacher giving feedback to a ${selectedLevel} CEFR level student. ${topicCtx}
+
+Student's paragraph:
+"${paragraph}"
+
+Give feedback using EXACTLY this format and these section headers:
+
+OVERALL SCORE: [X/10]
+GRAMMAR SCORE: [Good / Fair / Needs Work]
+VOCABULARY SCORE: [Good / Fair / Needs Work]
+
+STRENGTHS:
+[2–3 specific things the student did well]
+
+ERRORS FOUND:
+[List up to 4 grammar or vocabulary errors using this format per item:
+❌ Incorrect → ✅ Correct — brief reason
+If there are no errors, write: No major errors — great work!]
+
+SUGGESTIONS:
+[2–3 concrete, level-appropriate tips to improve the paragraph]
+
+ENCOURAGEMENT:
+[One warm, motivating sentence personalised to the student's effort]
+
+Keep the tone friendly, constructive, and appropriate for ${selectedLevel} level. Write entirely in English.`
+          }]
+        })
+      });
+      const data = await res.json();
+      const raw = data.content[0].text.trim();
+      content.innerHTML = formatFeedback(raw);
+      container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) {
+      content.innerHTML = '<p style="color:var(--red);font-size:14px;">Could not get feedback. Please check your internet connection.</p>';
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = '✓ Check My Writing';
+  }
+
+  function formatFeedback(text) {
+    const lines = text.split('\n');
+    let scores = [];
+    let html = '';
+
+    lines.forEach(line => {
+      const t = line.trim();
+      if (t.startsWith('OVERALL SCORE:')) {
+        const val = t.replace('OVERALL SCORE:', '').trim();
+        const num = parseInt(val);
+        const cls = num >= 8 ? 'pill-green' : num >= 5 ? 'pill-amber' : 'pill-red';
+        scores.push(`<span class="score-pill ${cls}">★ Overall ${val}</span>`);
+      } else if (t.startsWith('GRAMMAR SCORE:')) {
+        const val = t.replace('GRAMMAR SCORE:', '').trim();
+        const cls = val === 'Good' ? 'pill-green' : val === 'Fair' ? 'pill-amber' : 'pill-red';
+        scores.push(`<span class="score-pill ${cls}">Grammar: ${val}</span>`);
+      } else if (t.startsWith('VOCABULARY SCORE:')) {
+        const val = t.replace('VOCABULARY SCORE:', '').trim();
+        const cls = val === 'Good' ? 'pill-green' : val === 'Fair' ? 'pill-amber' : 'pill-red';
+        scores.push(`<span class="score-pill ${cls}">Vocabulary: ${val}</span>`);
+      }
+    });
+
+    if (scores.length) {
+      html += `<div class="score-row">${scores.join('')}</div><hr class="divider">`;
+    }
+
+    const sectionDefs = [
+      { key: 'STRENGTHS:', cls: 'green', icon: '✦', label: 'Strengths' },
+      { key: 'ERRORS FOUND:', cls: 'amber', icon: '△', label: 'Errors Found' },
+      { key: 'SUGGESTIONS:', cls: 'blue', icon: '→', label: 'Suggestions' },
+      { key: 'ENCOURAGEMENT:', cls: 'pink', icon: '♡', label: 'Encouragement' },
+    ];
+
+    let currentSec = null;
+    let buffer = [];
+
+    function flush() {
+      if (!currentSec || !buffer.length) return;
+      const def = sectionDefs.find(d => d.key === currentSec);
+      html += `<div class="fb-section">`;
+      html += `<div class="fb-section-head ${def.cls}">${def.icon} ${def.label}</div>`;
+      html += `<div class="fb-text">`;
+      buffer.forEach(line => {
+        if (line.startsWith('❌')) {
+          html += `<div class="error-item">${line}</div>`;
+        } else if (currentSec === 'ENCOURAGEMENT:') {
+          html += `<div class="encouragement-box">${line}</div>`;
+        } else {
+          html += `<p>${line}</p>`;
+        }
+      });
+      html += `</div></div>`;
+      buffer = [];
+    }
+
+    lines.forEach(line => {
+      const t = line.trim();
+      if (!t) return;
+      if (t.startsWith('OVERALL SCORE:') || t.startsWith('GRAMMAR SCORE:') || t.startsWith('VOCABULARY SCORE:')) return;
+      const sec = sectionDefs.find(d => t.startsWith(d.key));
+      if (sec) { flush(); currentSec = sec.key; }
+      else if (currentSec) buffer.push(t);
+    });
+    flush();
+
+    return html || `<div class="fb-text">${text.replace(/\n/g, '<br>')}</div>`;
+  }
+
+  function clearAll() {
+    document.getElementById('userParagraph').value = '';
+    document.getElementById('wordCount').textContent = '0 words';
+    document.getElementById('feedbackContainer').classList.add('hidden');
+    document.getElementById('errorMsg').style.display = 'none';
+  }
+
+  // Auto-load a topic on start
+  window.addEventListener('load', getTopic);
+</script>
+
+</body>
+</html>
